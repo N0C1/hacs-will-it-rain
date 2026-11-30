@@ -1,9 +1,10 @@
-<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Will It Rain?">
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="Will It Rain?">
   <defs>
     <linearGradient id="cloud" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="180">
       <stop offset="0" stop-color="#7CC4FF"/>
       <stop offset="1" stop-color="#3F8CE8"/>
     </linearGradient>
+    <!-- Default objectBoundingBox units on purpose: every drop gets the same top-to-bottom gradient. -->
     <linearGradient id="drop" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#5CC8FF"/>
       <stop offset="1" stop-color="#1E7BE0"/>
@@ -11,22 +12,25 @@
     <path id="raindrop" d="M0-16C8-5 11 1 11 6A11 11 0 0 1-11 6C-11 1-8-5 0-16Z" fill="url(#drop)"/>
   </defs>
 
-  <!-- Cloud -->
-  <g fill="url(#cloud)">
-    <circle cx="82" cy="104" r="34"/>
-    <circle cx="128" cy="80" r="48"/>
-    <circle cx="174" cy="106" r="32"/>
-    <rect x="48" y="104" width="158" height="48" rx="24"/>
-  </g>
+  <!-- Artwork is scaled and shifted so it is centered in the square with little empty space. -->
+  <g transform="translate(-15.5 -24) scale(1.13)">
+    <!-- Cloud -->
+    <g fill="url(#cloud)">
+      <circle cx="82" cy="104" r="34"/>
+      <circle cx="128" cy="80" r="48"/>
+      <circle cx="174" cy="106" r="32"/>
+      <rect x="48" y="104" width="158" height="48" rx="24"/>
+    </g>
 
-  <!-- Question mark -->
-  <g fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M109 84a19 19 0 1 1 31 14c-8 6-12 10-12 20"/>
-  </g>
-  <circle cx="128" cy="137" r="7" fill="#FFFFFF"/>
+    <!-- Question mark -->
+    <g fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M109 84a19 19 0 1 1 31 14c-8 6-12 10-12 20"/>
+    </g>
+    <circle cx="128" cy="137" r="7" fill="#FFFFFF"/>
 
-  <!-- Rain drops -->
-  <use href="#raindrop" transform="translate(82 200)"/>
-  <use href="#raindrop" transform="translate(128 220)"/>
-  <use href="#raindrop" transform="translate(174 200)"/>
+    <!-- Rain drops -->
+    <use href="#raindrop" xlink:href="#raindrop" transform="translate(82 200)"/>
+    <use href="#raindrop" xlink:href="#raindrop" transform="translate(128 220)"/>
+    <use href="#raindrop" xlink:href="#raindrop" transform="translate(174 200)"/>
+  </g>
 </svg>

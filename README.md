@@ -63,6 +63,8 @@ A modern Home Assistant integration that provides rain forecasts based on the Op
 3. Go to "Settings" → "Devices & Services" → "Add Integration"
 4. Search for "Will It Rain"
 
+> **Note on the icon:** The integration ships its icon and logo in `custom_components/will_it_rain/brand/`. Home Assistant only uses these bundled images from **version 2026.3** on. On older versions Home Assistant shows a placeholder icon; the integration works the same. The HACS store list may also keep showing a placeholder until HACS itself supports local brand images.
+
 ## Configuration
 
 1. Go to "Settings" → "Devices & Services" → "Add Integration"
