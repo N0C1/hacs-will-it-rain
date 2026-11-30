@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that the tag matches manifest.json
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          manifest="$(jq -r '.version' custom_components/will_it_rain/manifest.json)"
+          if [ "$tag" != "$manifest" ]; then
+            echo "::error::Tag '$GITHUB_REF_NAME' does not match manifest version '$manifest'"
+            exit 1
+          fi
+
+      - name: Build zip
+        run: |
+          cd custom_components/will_it_rain
+          zip -r ../../will_it_rain.zip . -x "__pycache__/*" "*.pyc"
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: will_it_rain.zip
+          generate_release_notes: true
