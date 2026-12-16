@@ -8,6 +8,7 @@ import voluptuous as vol
 from geopy.geocoders import Nominatim
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
+from homeassistant import data_entry_flow
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -41,23 +42,23 @@ async def validate_location(hass: HomeAssistant, location: str) -> dict[str, Any
         else:
             raise vol.Invalid("Home Assistant location not configured. Please set up your location in Settings → System → General.")
 
-    # Check if it's coordinates in format "lat,lon"
-    if "," in location:
+    # Check if it's coordinates in format "lat,lon"; anything else (e.g. "City, Country") is geocoded below
+    parts = location.split(",")
+    if len(parts) == 2:
         try:
-            parts = location.split(",")
-            if len(parts) == 2:
-                lat = float(parts[0].strip())
-                lon = float(parts[1].strip())
-                # Validate coordinate ranges
-                if not (-90 <= lat <= 90) or not (-180 <= lon <= 180):
-                    raise vol.Invalid("Invalid coordinates. Latitude must be between -90 and 90, longitude between -180 and 180.")
-                return {
-                    "latitude": lat,
-                    "longitude": lon,
-                    "location_name": f"Custom Location ({lat:.4f}, {lon:.4f})",
-                }
+            lat = float(parts[0].strip())
+            lon = float(parts[1].strip())
         except ValueError:
-            raise vol.Invalid("Invalid coordinate format. Use: latitude,longitude (e.g., 47.2692,11.4041)")
+            pass
+        else:
+            # Validate coordinate ranges
+            if not (-90 <= lat <= 90) or not (-180 <= lon <= 180):
+                raise vol.Invalid("Invalid coordinates. Latitude must be between -90 and 90, longitude between -180 and 180.")
+            return {
+                "latitude": lat,
+                "longitude": lon,
+                "location_name": f"Custom Location ({lat:.4f}, {lon:.4f})",
+            }
 
     # Check if it's a predefined city
     location_lower = location.lower()
@@ -69,10 +70,10 @@ async def validate_location(hass: HomeAssistant, location: str) -> dict[str, Any
             "location_name": display_name,
         }
 
-    # Use geocoding service
+    # Use geocoding service (geopy is blocking, so run it in the executor)
     try:
         geolocator = Nominatim(user_agent="will-it-rain-hacs")
-        location_data = geolocator.geocode(location)
+        location_data = await hass.async_add_executor_job(geolocator.geocode, location)
         
         if location_data:
             return {
@@ -123,6 +124,8 @@ class WillItRainConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
             except vol.Invalid:
                 errors["base"] = "invalid_location"
+            except data_entry_flow.AbortFlow:
+                raise
             except Exception:  # pylint: disable=broad-except
                 _LOGGER.exception("Unexpected exception")
                 errors["base"] = "unknown"
