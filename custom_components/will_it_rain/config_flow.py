@@ -7,7 +7,7 @@ from typing import Any
 import voluptuous as vol
 from geopy.geocoders import Nominatim
 from homeassistant import config_entries
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant import data_entry_flow
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers import config_validation as cv
@@ -198,4 +198,34 @@ class WillItRainConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             description_placeholders={
                 "examples": "Innsbruck, Wien, Berlin, Munich, 47.2692,11.4041"
             },
+        )
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: config_entries.ConfigEntry) -> WillItRainOptionsFlow:
+        """Get the options flow (the Configure button)."""
+        return WillItRainOptionsFlow()
+
+
+class WillItRainOptionsFlow(config_entries.OptionsFlow):
+    """Handle options (threshold) for Will It Rain."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Manage the rain probability threshold."""
+        if user_input is not None:
+            return self.async_create_entry(title="", data=user_input)
+
+        entry = self.config_entry
+        current = entry.options.get(CONF_THRESHOLD, entry.data.get(CONF_THRESHOLD, DEFAULT_THRESHOLD))
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_THRESHOLD, default=current): vol.All(
+                        vol.Coerce(int), vol.Range(min=1, max=100)
+                    ),
+                }
+            ),
         )

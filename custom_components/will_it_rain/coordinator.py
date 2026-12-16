@@ -34,11 +34,12 @@ class WillItRainCoordinator(DataUpdateCoordinator):
         self.entry = entry
         self.latitude = entry.data[CONF_LATITUDE]
         self.longitude = entry.data[CONF_LONGITUDE]
-        self.threshold = entry.data.get(CONF_THRESHOLD, 40)
+        self.threshold = entry.options.get(CONF_THRESHOLD, entry.data.get(CONF_THRESHOLD, 40))
         
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=entry,
             name=DOMAIN,
             update_interval=timedelta(minutes=SCAN_INTERVAL_MINUTES),
         )
