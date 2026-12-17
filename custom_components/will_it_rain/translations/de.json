@@ -10,7 +10,7 @@
         }
       },
       "reconfigure": {
-        "title": "Will It Rain neu konfigurieren", 
+        "title": "Will It Rain neu konfigurieren",
         "description": "Aktualisiere deine Regenvorhersage-Konfiguration.\n\nBeispiele: {examples}",
         "data": {
           "location": "Standort",
@@ -83,6 +83,17 @@
       },
       "precipitation_24h": {
         "name": "Niederschlag 24 Stunden"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Will It Rain options",
+        "description": "Legt die Regenwahrscheinlichkeits-Schwelle für die Ja/Nein-Sensoren fest.",
+        "data": {
+          "threshold": "Schwelle"
+        }
       }
     }
   }

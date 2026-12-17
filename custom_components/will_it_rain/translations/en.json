@@ -13,7 +13,7 @@
         "title": "Reconfigure Will It Rain",
         "description": "Update your rain forecast configuration.\n\nExamples: {examples}",
         "data": {
-          "location": "Location", 
+          "location": "Location",
           "threshold": "Rain probability threshold (%)"
         }
       }
@@ -83,6 +83,17 @@
       },
       "precipitation_24h": {
         "name": "Precipitation 24 hours"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Will It Rain options",
+        "description": "Set the rain probability threshold used by the Yes/No sensors.",
+        "data": {
+          "threshold": "Threshold"
+        }
       }
     }
   }
