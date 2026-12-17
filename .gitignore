@@ -56,3 +56,6 @@ Thumbs.db
 research/
 
 .DS_Store
+
+# build tooling for scripts/build-brand.mjs
+node_modules/
