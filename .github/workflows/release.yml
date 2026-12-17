@@ -1,0 +1,103 @@
+name: Release
+
+# - Pull requests: dry run, only builds the zip and uploads it as an artifact.
+# - Tags "v*": validate (hassfest + HACS), build, then create a DRAFT release.
+#   Nothing is published until the draft is published manually on GitHub.
+#   Note: the tag itself is public as soon as it is pushed.
+#
+# See "Releasing" in README.md.
+
+on:
+  pull_request:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/validate.yml
+
+  build:
+    name: Build zip
+    needs: validate
+    # validate is skipped on pull requests, that is fine; it must not have failed.
+    if: ${{ !cancelled() && needs.validate.result != 'failure' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Check that the tag matches manifest.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          manifest="$(jq -r '.version' custom_components/will_it_rain/manifest.json)"
+          if [ "$tag" != "$manifest" ]; then
+            echo "::error::Tag '$GITHUB_REF_NAME' does not match manifest version '$manifest'"
+            exit 1
+          fi
+
+      - name: Build zip
+        run: |
+          cd custom_components/will_it_rain
+          zip -r ../../will_it_rain.zip . -x "__pycache__/*" "*/__pycache__/*" "*.pyc"
+          cd ../..
+          unzip -l will_it_rain.zip
+
+      - name: Check required files are in the zip
+        run: |
+          zipinfo -1 will_it_rain.zip > files.txt
+          missing=0
+          for f in manifest.json __init__.py \
+                   brand/icon.png brand/icon@2x.png \
+                   brand/logo.png brand/logo@2x.png \
+                   brand/dark_logo.png brand/dark_logo@2x.png; do
+            if ! grep -Fxq "$f" files.txt; then
+              echo "::error::$f missing in zip"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: will_it_rain
+          path: will_it_rain.zip
+
+  release:
+    name: Create draft release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Refuse to touch an already published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft -q '.isDraft' 2>/dev/null | grep -qx false; then
+            echo "::error::A published release for $GITHUB_REF_NAME already exists. Use a new version instead of re-tagging."
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: will_it_rain
+
+      - name: Create draft GitHub release
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          files: will_it_rain.zip
+          generate_release_notes: true
+          draft: true

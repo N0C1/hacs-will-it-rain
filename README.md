@@ -82,6 +82,19 @@ A modern Home Assistant integration that provides rain forecasts based on the Op
 - **City name** - e.g., `Vienna`, `Munich`, `London`
 - **Coordinates** - e.g., `47.2692,11.4041` (latitude,longitude)
 
+## Releasing
+
+For maintainers. HACS uses the **latest published GitHub release** as the version, and installs the source at that tag (the zip is an extra asset only, `zip_release` is not enabled).
+
+1. Bump `version` in `custom_components/will_it_rain/manifest.json` and merge it to `main`. Never re-use or re-push an existing tag such as `v1.0.0`.
+2. Check that the **Validate** workflow is green on `main`.
+3. Tag the commit and push the tag: `git tag v1.0.1 && git push origin v1.0.1`. The tag must match the manifest version.
+4. The **Release** workflow validates (hassfest + HACS), builds `will_it_rain.zip` and creates a **draft** release. Pull requests only run a dry-run build and upload the zip as an artifact.
+5. Test the zip (for example copy it to `/config/custom_components/will_it_rain/` on a test Home Assistant and restart), then publish the draft on GitHub.
+
+The tag and its commit are public as soon as the tag is pushed. For a fully private test, use a fork.
+
+To regenerate the icon and logo PNGs after changing `logo.svg`, run `node scripts/build-brand.mjs` (see the header of that file).
 
 ## Credits
 
