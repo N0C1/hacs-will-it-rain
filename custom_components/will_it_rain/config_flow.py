@@ -172,7 +172,13 @@ class WillItRainConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 }
 
                 return self.async_update_reload_and_abort(
-                    config_entry, data_updates=data, title=location_info["location_name"]
+                    config_entry,
+                    data_updates=data,
+                    options={
+                        **config_entry.options,
+                        CONF_THRESHOLD: user_input[CONF_THRESHOLD],
+                    },
+                    title=location_info["location_name"],
                 )
 
             except vol.Invalid:
@@ -187,7 +193,11 @@ class WillItRainConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     CONF_LOCATION, default=config_entry.data[CONF_LOCATION]
                 ): str,
                 vol.Required(
-                    CONF_THRESHOLD, default=config_entry.data.get(CONF_THRESHOLD, DEFAULT_THRESHOLD)
+                    CONF_THRESHOLD,
+                    default=config_entry.options.get(
+                        CONF_THRESHOLD,
+                        config_entry.data.get(CONF_THRESHOLD, DEFAULT_THRESHOLD),
+                    ),
                 ): vol.All(vol.Coerce(int), vol.Range(min=1, max=100)),
             }
         )
