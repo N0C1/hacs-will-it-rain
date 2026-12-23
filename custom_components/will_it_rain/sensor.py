@@ -27,6 +27,7 @@ from .const import (
     CONF_LOCATION_NAME,
     DOMAIN,
     TIME_PERIODS,
+    VERSION,
 )
 from .coordinator import WillItRainCoordinator
 
@@ -149,7 +150,7 @@ class WillItRainSensor(CoordinatorEntity[WillItRainCoordinator], SensorEntity):
             "name": f"Will It Rain - {coordinator.entry.data[CONF_LOCATION_NAME]}",
             "manufacturer": "Will It Rain",
             "model": "Rain Forecast",
-            "sw_version": "1.0.0",
+            "sw_version": VERSION,
             "entry_type": "service",
         }
 
